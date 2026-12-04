@@ -290,11 +290,11 @@ test('刻度列：每則一根，目前那一則青色、有失敗的紅色；�
   expect(colorOf((await band.find({ key: 't-u2' })) as Found)).toBe('cyan')
   expect(colorOf((await band.find({ key: 't-u3' })) as Found)).toBe('red')
   expect(colorOf((await band.find({ key: 't-u1' })) as Found)).toBe('')
-  // 第一列左邊是「2/3」。
-  expect(await band.find({ type: 'Text', text: '/3' })).toBeDefined()
-  // 預覽列：目前那一則的提問和回答開頭；hover 用的預覽每根刻度各一份。
-  expect((await band.findAll({ type: 'Text', text: '把磚塊排整齊' })).length).toBe(2)
-  expect((await band.findAll({ type: 'Text', text: '排好了' })).length).toBe(2)
+  // 平常不占預覽列，也沒有左邊的「2/3」；只有 hover 用的預覽，每根刻度各一份。
+  expect(await band.find({ type: 'Text', text: '/3' })).toBeUndefined()
+  expect(await band.find({ key: 'pv' })).toBeUndefined()
+  expect((await band.findAll({ type: 'Text', text: '把磚塊排整齊' })).length).toBe(1)
+  expect((await band.findAll({ type: 'Text', text: '排好了' })).length).toBe(1)
   await band.press({ key: 't-u1' })
   await band.unmount()
   // 點了第 1 根：要捲去第 1 則（測試環境捲不動，提示裡照實說）。
@@ -314,7 +314,8 @@ test('鍵盤移到某一根刻度：預覽列換成那一則；送出提問後�
   await again.unmount()
   await $.prompt.submit({ text: 'hi', origin: { kind: 'composer' }, wait: false } as never)
   const after = await $.ui.mount(BAND())
-  expect(JSON.stringify(((await after.find({ key: 'pv' })) as Found | undefined)?.children)).toContain('登入頁壞了')
+  // 送出後鍵盤焦點收掉：預覽列跟著收起來。
+  expect(await after.find({ key: 'pv' })).toBeUndefined()
   await after.unmount()
 })
 
@@ -327,7 +328,6 @@ test('60 則的長對話：寬畫面一列放得下，窄畫面只畫附近一�
   let count = 0
   for (let i = 1; i <= 60; i++) if (await wide.find({ key: `t-u${i}` })) count++
   expect(count).toBe(60)
-  expect(await wide.find({ type: 'Text', text: '/jump /prev /next /ans' })).toBeDefined()
   await wide.unmount()
 
   const narrow = await $.ui.mount(BAND(40))
@@ -335,7 +335,6 @@ test('60 則的長對話：寬畫面一列放得下，窄畫面只畫附近一�
   expect(await narrow.find({ key: 't-u1' })).toBeUndefined()
   expect(await narrow.find({ type: 'Text', text: /^‹\d+$/ })).toBeDefined()
   expect(await narrow.find({ type: 'Text', text: /^\d+›$/ })).toBeDefined()
-  expect(await narrow.find({ type: 'Text', text: '/jump /prev /next /ans' })).toBeUndefined()
   await narrow.unmount()
 })
 

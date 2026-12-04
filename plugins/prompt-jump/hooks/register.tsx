@@ -49,7 +49,7 @@ let cfg: Config = {
   language: 'auto',
   titles: false,
   titleModel: 'haiku',
-  tickRowPosition: 'below',
+  tickRowPosition: 'above',
 }
 
 /** 清單窗格想要的寬度（欄）；使用者拖過的寬度優先。 */
@@ -519,7 +519,7 @@ const textRows = (text: string | null | undefined) =>
 // 亮青色，停超過 15 分鐘空一格）、放得下時右邊一行指令提示。第二列：預覽，平常是
 // 目前那一則，滑鼠指到哪根刻度（或鍵盤移到哪根）就換成那一則。
 // /jump、/marks 叫出的選單也畫在這裡。一般版面捲不動對話，這兩列不占位置。
-// tickRowPosition=below（預設）：刻度列＋預覽列在狀態列（輸入框下方、claude-hud 的下面，唯讀）；
+// tickRowPosition=above（預設，0.3.4 起）：刻度列在上方，預覽指到才浮出。below：刻度列＋預覽列在狀態列（輸入框下方、claude-hud 的下面，唯讀）；
 // 上方 AbovePrompt 平常不畫，只在有選單時畫選單。above：刻度列、預覽列都在上方，刻度可點。
 // 0.3.3 起沒有 k ‹ j › a 回答 l 清單 那排按鈕；跳轉用 /jump /prev /next /ans。
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -579,13 +579,9 @@ async function drawBand($: Engine, e: any, next: (e: any) => Promise<RenderEleme
   const focusAt = list.findIndex(one => one.id === focusId)
   const hasPreviewRow = room >= 2
 
-  // 左邊：「8/12」或（不知道目前位置時）「12」。
+  // 0.3.4：刻度列只剩刻度；位置靠青色那根，編號在預覽裡。
   const numW = String(n).length
-  const tagCols = at >= 0 ? numW + 1 + numW : numW
-  // 刻度列右邊放一行指令提示（放得下才放；太窄時先拿掉它，留住刻度）。
-  const hintCols = widthOf(s.bandCommands)
-  const hasHint = W - tagCols - 2 - hintCols - 2 >= 12
-  const tickRoom = Math.max(0, W - tagCols - 2 - (hasHint ? hintCols + 2 : 0))
+  const tickRoom = Math.max(0, W)
 
   const isGap = (i: number) => {
     const start = stamps[list[i]!.id]
@@ -594,7 +590,7 @@ async function drawBand($: Engine, e: any, next: (e: any) => Promise<RenderEleme
     return start !== undefined && end !== undefined && start - end > 15 * 60 * 1000
   }
   const plan = planTicks(n, at, tickRoom, isGap)
-  const tickLeft = tagCols + 2
+  const tickLeft = 0
 
   /** 預覽列的內容：編號、粗體提問、灰字回答開頭。 */
   const preview = (i: number) => {
@@ -680,35 +676,24 @@ async function drawBand($: Engine, e: any, next: (e: any) => Promise<RenderEleme
   const shownAt = focusAt >= 0 ? focusAt : at
   const tickRow = (
     <Box key="ticks" flexDirection="row">
-      <Box flexShrink={0}>
-        {at >= 0 ? (
-          <Text>
-            <Text color="cyan" bold>
-              {String(at + 1).padStart(numW)}
-            </Text>
-            <Text dimColor>{`/${n}`}</Text>
-          </Text>
-        ) : (
-          <Text dimColor>{String(n)}</Text>
-        )}
-      </Box>
-      <Box width={2} flexShrink={0} />
       <Box width={tickRoom} flexShrink={0} flexDirection="row">
         {ticks as never}
       </Box>
-      {hasHint && <Box width={2} flexShrink={0} />}
-      {hasHint && <Text dimColor>{s.bandCommands}</Text>}
     </Box>
   )
-  const previewRow = !hasPreviewRow ? undefined : shownAt >= 0 ? (
-    <Box key="pv" flexDirection="row" backgroundColor={focusAt >= 0 ? SOFT_BG : undefined}>
-      {preview(shownAt)}
-    </Box>
-  ) : (
-    <Text key="pv" dimColor>
-      {clip(isBelow ? s.bandHintBelow : s.bandHint, W)}
-    </Text>
-  )
+  // 上方（above）平常不占預覽列：指到刻度才浮出，鍵盤移到刻度時才固定顯示。
+  // 下方（below）的狀態列保留預覽列，浮出的預覽才有地方畫。
+  const previewRow = !hasPreviewRow
+    ? undefined
+    : shownAt >= 0 && (isBelow || focusAt >= 0) ? (
+        <Box key="pv" flexDirection="row" backgroundColor={focusAt >= 0 ? SOFT_BG : undefined}>
+          {preview(shownAt)}
+        </Box>
+      ) : isBelow ? (
+        <Text key="pv" dimColor>
+          {clip(s.bandHintBelow, W)}
+        </Text>
+      ) : undefined
   // 指到刻度時浮出的預覽（absolute）只蓋得住畫在它前面的東西：預覽列先畫，
   // 刻度列後畫；用 column-reverse 讓刻度列仍在上面。
   if (isBelow) {
@@ -737,7 +722,7 @@ export const register: Register = (on, options) => {
     titles: options.titles === true,
     titleModel:
       typeof options.titleModel === 'string' && options.titleModel.trim() !== '' ? options.titleModel : 'haiku',
-    tickRowPosition: options.tickRowPosition === 'above' ? 'above' : 'below',
+    tickRowPosition: options.tickRowPosition === 'below' ? 'below' : 'above',
   }
   // 指定了語言就馬上用（熱重載後畫面不必等 session.start）；auto 等 session.start 判斷。
   if (cfg.language === 'zh-TW' || cfg.language === 'en') s = STRINGS[cfg.language]

@@ -64,7 +64,6 @@ test('English interface: pane, the row above the prompt and command replies', EN
     props: { hasSurvey: false, isCollapsed: false, isWorking: false, maxRows: 5, bodyColumns: 100, scroll: { offset: 0, bodyRows: 5 }, view: {} },
   })
   expect(await band.find({ key: 'band-ans' })).toBeUndefined()
-  expect(await band.find({ type: 'Text', text: /^Point at a tick/ })).toBeDefined()
   await band.unmount()
 
   expect((await $.command.run({ command: 'jump-help', args: '', origin: { kind: 'composer' }, presentation: { isFullscreen: true, columns: 80 } })).text).toContain(

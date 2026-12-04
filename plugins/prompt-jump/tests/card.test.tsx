@@ -206,7 +206,7 @@ test('第一則還在進行中：刻度列和 /jump 都算到它（窗格放不�
   await clock.advance(600)
   const band = await $.ui.mount(BAND)
   expect(await band.find({ key: 't-u1' })).toBeDefined()
-  expect(JSON.stringify(((await band.find({ key: 'pv' })) as Found | undefined)?.children)).toContain('進行中')
+  expect((await band.findAll({ type: 'Text', text: /進行中/ })).length).toBeGreaterThan(0)
   await band.unmount()
 
   const reply = (await run($, 'jump')).text ?? ''

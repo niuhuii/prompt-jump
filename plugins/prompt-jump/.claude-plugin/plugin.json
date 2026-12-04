@@ -1,6 +1,6 @@
 {
   "name": "prompt-jump",
-  "version": "0.3.3",
+  "version": "0.3.4",
   "license": "MIT",
   "description": "Jump back to any prompt you sent in a long Claude Code session: a prompt index pane, /prev /next /jump, bookmarks. 對話目錄：列出你問過的每一則，點一下或打 /jump 就捲回那裡。",
   "author": {
@@ -52,12 +52,12 @@
     "tickRowPosition": {
       "type": "string",
       "title": "Tick row position / 刻度列位置",
-      "description": "below (default): the tick row and its preview sit in the status line under the input, below claude-hud; they are read-only (point to preview, no clicking); nothing is drawn above the input. above: the whole tick row above the input, ticks clickable. below（預設）：刻度列與預覽在輸入框下方的狀態列（claude-hud 下面），只能看與指、不能點；輸入框上方不畫東西。above：整個刻度列在輸入框上方，刻度可以點。",
+      "description": "above (default): the tick row sits above the input; ticks are clickable and a preview pops up when you point at one. below: the tick row and its preview sit in the status line under the input, below claude-hud; read-only (point to preview, no clicking). above（預設）：刻度列在輸入框上方，刻度可以點，指到才浮出預覽。below：刻度列與預覽在輸入框下方的狀態列（claude-hud 下面），只能看與指、不能點。",
       "options": [
-        "below",
-        "above"
+        "above",
+        "below"
       ],
-      "default": "below"
+      "default": "above"
     }
   }
 }

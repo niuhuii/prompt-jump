@@ -1,5 +1,13 @@
 # Changelog
 
+## prompt-jump 0.3.4
+
+### Changed, affects existing users
+
+- **`tickRowPosition` now defaults to `above`.** The tick row is back above the prompt, where ticks can be clicked. Set it to `below` in `/config` for the read-only row in the status line under the prompt (0.3.2 layout). A value you set yourself is kept.
+- **The row is just ticks.** The `10/12` label on the left and the `/jump /prev /next /ans` hint on the right are gone; where you are is the cyan tick, and the number shows in the preview.
+- **The preview row is closed at rest (above).** It pops up when you point at a tick, and stays while the keyboard is on a tick (`ctrl+x tab`, arrows). That leaves one row above the prompt instead of two. Under the prompt (`below`) the preview row stays, since the pop-up needs a row to draw in.
+
 ## prompt-jump 0.3.3
 
 ### Changed, affects existing users

@@ -9,8 +9,8 @@ import { parseJump } from '../hooks/nav'
 type T$ = Parameters<TestBody>[0]
 type TOn = Parameters<TestBody>[1]
 
-const BELOW = { options: { language: 'zh-TW' } } as const
-const ABOVE = { options: { language: 'zh-TW', tickRowPosition: 'above' } } as const
+const BELOW = { options: { language: 'zh-TW', tickRowPosition: 'below' } } as const
+const ABOVE = { options: { language: 'zh-TW' } } as const
 
 const user = (uuid: string, text: string): SessionMessage => ({ role: 'user', text, toolUses: [], uuid })
 const said = (uuid: string, text: string): SessionMessage => ({ role: 'assistant', text, toolUses: [], uuid })
@@ -90,7 +90,6 @@ test('below（預設）：狀態列有刻度與預覽，刻度是唯讀的方塊
   expect(await status.find({ key: 'pv' })).toBeDefined()
   // 狀態列放不了按鈕，整段沒有按鈕；右邊是指令提示。
   expect(await status.find({ type: 'Button' })).toBeUndefined()
-  expect(await status.find({ type: 'Text', text: '/jump /prev /next /ans' })).toBeDefined()
   await status.unmount()
 })
 
@@ -124,7 +123,7 @@ test('above：刻度、預覽都在上方，刻度可點、沒有按鈕列；狀
   for (const key of ['band-prev', 'band-next', 'band-ans', 'band-open']) {
     expect(await band.find({ key })).toBeUndefined()
   }
-  expect(await band.find({ type: 'Text', text: '/jump /prev /next /ans' })).toBeDefined()
+  expect(await band.find({ key: 'pv' })).toBeUndefined()
   await band.unmount()
   const status = await $.ui.mount(STATUS(HUD3))
   expect(await status.find({ key: 't-u1' })).toBeUndefined()

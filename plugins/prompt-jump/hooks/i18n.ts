@@ -28,11 +28,8 @@ export type Strings = {
   noMatch: (query: string) => string
   noAnswerYet: string
 
-  bandHint: string
   /** 刻度列在下方（唯讀）時，不知道目前位置的提示。 */
   bandHintBelow: string
-  /** 刻度列右邊的指令提示。 */
-  bandCommands: string
   pickerJump: string
   searchTitle: (words: string) => string
   pickerMarks: string
@@ -138,9 +135,7 @@ export const STRINGS: Record<Lang, Strings> = {
     noMatch: query => `沒有符合「${query}」的訊息`,
     noAnswerYet: '還沒有回答',
 
-    bandHint: '指到刻度看那一則，點一下跳過去；ctrl+x tab 後用方向鍵選、Enter 跳',
     bandHintBelow: '指到刻度看那一則；要跳過去打 /jump 編號，或 /prev /next /ans',
-    bandCommands: '/jump /prev /next /ans',
     pickerJump: '跳到',
     searchTitle: words => `「${words}」`,
     pickerMarks: '書籤',
@@ -262,9 +257,7 @@ export const STRINGS: Record<Lang, Strings> = {
     noMatch: query => `Nothing matches “${query}”`,
     noAnswerYet: 'No answer yet',
 
-    bandHint: 'Point at a tick to preview, click to jump; after ctrl+x tab: arrows to move, Enter to jump',
     bandHintBelow: 'Point at a tick to preview it; to jump type /jump <number>, /prev, /next or /ans',
-    bandCommands: '/jump /prev /next /ans',
     pickerJump: 'Jump to',
     searchTitle: words => `“${words}”`,
     pickerMarks: 'Bookmarks',

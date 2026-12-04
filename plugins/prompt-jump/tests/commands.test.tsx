@@ -193,7 +193,7 @@ test('上方列：位置與刻度，沒有按鈕列；刻度在各畫面都能�
     ['desktop', 'u2'],
   ] as const) {
     const band = await $.ui.mount({ ...BAND, surface })
-    expect(await band.find({ type: 'Text', text: '3' })).toBeDefined()
+    expect(await band.find({ key: 't-u3' })).toBeDefined()
     expect(await band.find({ key: 'band-prev' })).toBeUndefined()
     await band.press({ key: `t-${id}` })
     await band.unmount()

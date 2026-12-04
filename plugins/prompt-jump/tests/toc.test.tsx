@@ -153,11 +153,8 @@ test('窄畫面窗格放不上去時，輸入框上方有一行目錄', ZH, asyn
     },
   })
   // 不知道目前位置時，左邊只寫則數，第二列是用法提示。
-  expect(await band.find({ type: 'Text', text: '2' })).toBeDefined()
-  expect(await band.find({ type: 'Text', text: /^指到刻度/ })).toBeDefined()
   expect(await band.find({ key: 't-u-1' })).toBeDefined()
   expect(await band.find({ key: 'band-prev' })).toBeUndefined()
-  expect(await band.find({ type: 'Text', text: '/jump /prev /next /ans' })).toBeDefined()
   await band.unmount()
 })
 
