@@ -124,7 +124,7 @@ test('/jump 關鍵字：一筆直接跳；多筆給選單，選了就跳', ZH, a
   expect(first((await run($, 'next')).text)).toBe('2. 幫我改 tiles.tsx')
   const again = await $.ui.mount(BAND)
   expect(await again.find({ key: 'jump-pick' })).toBeUndefined()
-  expect(await again.find({ key: 'band-prev' })).toBeDefined()
+  expect(await again.find({ key: 't-u1' })).toBeDefined()
   await again.unmount()
 })
 
@@ -186,15 +186,19 @@ test('/mark 記下畫面最上方那一列，/jump @名稱、/marks 名稱 跳�
   await after.unmount()
 })
 
-test('上方列：位置、上一則／下一則／回答／清單，按鈕在各畫面都能按', ZH, async ($, on) => {
+test('上方列：位置與刻度，沒有按鈕列；刻度在各畫面都能點', ZH, async ($, on) => {
   await start($, on)
-  for (const surface of ['terminal', 'desktop'] as const) {
+  for (const [surface, id] of [
+    ['terminal', 'u3'],
+    ['desktop', 'u2'],
+  ] as const) {
     const band = await $.ui.mount({ ...BAND, surface })
     expect(await band.find({ type: 'Text', text: '3' })).toBeDefined()
-    await band.press({ key: 'band-prev' })
+    expect(await band.find({ key: 'band-prev' })).toBeUndefined()
+    await band.press({ key: `t-${id}` })
     await band.unmount()
   }
-  // 按了兩次「上一則」：第 3 則、再第 2 則。
+  // 先點第 3 則、再點第 2 則：下一則是第 3 則。
   expect(first((await run($, 'next')).text)).toBe('3. 登入 API 要加 token')
   expect(toasts.some(t => t.includes('捲不回去'))).toBe(true)
 })
@@ -202,7 +206,7 @@ test('上方列：位置、上一則／下一則／回答／清單，按鈕在�
 test('一般版面（非全螢幕）捲不動對話：上方列不出現', ZH, async ($, on) => {
   await start($, on)
   const band = await $.ui.mount({ ...BAND, viewport: { columns: 120, rows: 40, isFullscreen: false } })
-  expect(await band.find({ key: 'band-prev' })).toBeUndefined()
+  expect(await band.find({ key: 't-u1' })).toBeUndefined()
   await band.unmount()
 })
 

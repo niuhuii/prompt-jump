@@ -318,7 +318,7 @@ test('鍵盤移到某一根刻度：預覽列換成那一則；送出提問後�
   await after.unmount()
 })
 
-test('60 則的長對話：寬畫面一列放得下，窄畫面只畫附近一段、拿掉「回答」「清單」', ZH, async ($, on) => {
+test('60 則的長對話：寬畫面一列放得下，窄畫面只畫附近一段、拿掉指令提示', ZH, async ($, on) => {
   const rows: SessionMessage[] = []
   for (let i = 1; i <= 60; i++) rows.push(user(`u${i}`, `第 ${i} 個問題`), said(`a${i}`, `回答 ${i}`))
   const { clock } = await start($, on, rows)
@@ -327,6 +327,7 @@ test('60 則的長對話：寬畫面一列放得下，窄畫面只畫附近一�
   let count = 0
   for (let i = 1; i <= 60; i++) if (await wide.find({ key: `t-u${i}` })) count++
   expect(count).toBe(60)
+  expect(await wide.find({ type: 'Text', text: '/jump /prev /next /ans' })).toBeDefined()
   await wide.unmount()
 
   const narrow = await $.ui.mount(BAND(40))
@@ -334,8 +335,7 @@ test('60 則的長對話：寬畫面一列放得下，窄畫面只畫附近一�
   expect(await narrow.find({ key: 't-u1' })).toBeUndefined()
   expect(await narrow.find({ type: 'Text', text: /^‹\d+$/ })).toBeDefined()
   expect(await narrow.find({ type: 'Text', text: /^\d+›$/ })).toBeDefined()
-  expect(await narrow.find({ key: 'band-prev' })).toBeDefined()
-  expect(await narrow.find({ key: 'band-ans' })).toBeUndefined()
+  expect(await narrow.find({ type: 'Text', text: '/jump /prev /next /ans' })).toBeUndefined()
   await narrow.unmount()
 })
 
@@ -347,12 +347,10 @@ test('只剩一列高時不畫預覽列', ZH, async ($, on) => {
   await band.unmount()
 })
 
-test('autoOpenPane 預設關：開始時不打開清單；按 l 才打開', ZH, async ($, on) => {
+test('autoOpenPane 預設關：開始時不打開清單；打 /jump 才打開', ZH, async ($, on) => {
   await start($, on)
   expect(opened).toEqual([])
-  const band = await $.ui.mount(BAND())
-  await band.press({ key: 'band-open' })
-  await band.unmount()
+  await run($, 'jump')
   expect(opened).toEqual(['prompt-jump'])
 })
 

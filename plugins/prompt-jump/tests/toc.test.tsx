@@ -156,8 +156,8 @@ test('窄畫面窗格放不上去時，輸入框上方有一行目錄', ZH, asyn
   expect(await band.find({ type: 'Text', text: '2' })).toBeDefined()
   expect(await band.find({ type: 'Text', text: /^指到刻度/ })).toBeDefined()
   expect(await band.find({ key: 't-u-1' })).toBeDefined()
-  expect(await band.find({ key: 'band-prev' })).toBeDefined()
-  expect(await band.find({ key: 'band-open' })).toBeDefined()
+  expect(await band.find({ key: 'band-prev' })).toBeUndefined()
+  expect(await band.find({ type: 'Text', text: '/jump /prev /next /ans' })).toBeDefined()
   await band.unmount()
 })
 

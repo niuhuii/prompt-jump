@@ -516,23 +516,24 @@ const textRows = (text: string | null | undefined) =>
 
 // ── 提示框上方：刻度列＋預覽列 ─────────────────────────────────────
 // 第一列：目前第幾則、每則一根刻度（高度＝工作量，有失敗的那輪紅色，目前那一則
-// 亮青色，停超過 15 分鐘空一格）、k ‹ j › a 回答 l 清單。第二列：預覽，平常是
+// 亮青色，停超過 15 分鐘空一格）、放得下時右邊一行指令提示。第二列：預覽，平常是
 // 目前那一則，滑鼠指到哪根刻度（或鍵盤移到哪根）就換成那一則。
 // /jump、/marks 叫出的選單也畫在這裡。一般版面捲不動對話，這兩列不占位置。
 // tickRowPosition=below（預設）：刻度列＋預覽列在狀態列（輸入框下方、claude-hud 的下面，唯讀）；
-// 上方 AbovePrompt 只留一列按鈕。above：刻度列、預覽列、按鈕都在上方，刻度可點。
+// 上方 AbovePrompt 平常不畫，只在有選單時畫選單。above：刻度列、預覽列都在上方，刻度可點。
+// 0.3.3 起沒有 k ‹ j › a 回答 l 清單 那排按鈕；跳轉用 /jump /prev /next /ans。
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 async function drawBand($: Engine, e: any, next: (e: any) => Promise<RenderElement>, site: 'above' | 'below') {
   if (e.viewport?.isFullscreen !== undefined) isFullscreenNow = e.viewport.isFullscreen
   const isBelow = site === 'below'
   // tickRowPosition=above：刻度列整個在上方，狀態列不動。
   if (isBelow && cfg.tickRowPosition === 'above') return next(e)
-  // tickRowPosition=below：上方只留一列按鈕（和 /jump 選單），刻度與預覽在狀態列。
-  const isButtonsOnly = !isBelow && cfg.tickRowPosition === 'below'
+  // tickRowPosition=below：上方只畫 /jump、/marks 的選單，刻度與預覽在狀態列。
+  const isMenuOnly = !isBelow && cfg.tickRowPosition === 'below'
   if (e.props.hasSurvey || e.viewport?.isFullscreen === false) return next(e)
   const list = await read($, prompts)
   const menu = isBelow ? null : await read($, picker)
-  if (list.length === 0 && !menu) return next(e)
+  if (!menu && (list.length === 0 || isMenuOnly)) return next(e)
   // 狀態列的列數是整段答案（claude-hud 自己的行也算）共用的；扣掉它之後不夠一列就不畫。
   const hudRows = isBelow && !e.props.isManaged ? textRows(e.props.text) : 0
   const room = isBelow ? e.props.maxRows - hudRows : e.props.maxRows
@@ -581,26 +582,10 @@ async function drawBand($: Engine, e: any, next: (e: any) => Promise<RenderEleme
   // 左邊：「8/12」或（不知道目前位置時）「12」。
   const numW = String(n).length
   const tagCols = at >= 0 ? numW + 1 + numW : numW
-  // 右邊的按鈕：不加框的按鈕畫成「k: ‹」，按鈕之間空兩格。
-  const buttons = [
-    { key: 'band-prev', hotkey: 'k', text: s.bandPrev, onPress: () => press($, planStep('prev')) },
-    { key: 'band-next', hotkey: 'j', text: s.bandNext, onPress: () => press($, planStep('next')) },
-    { key: 'band-ans', hotkey: 'a', text: s.bandAnswer, onPress: () => press($, planAnswer()) },
-    {
-      key: 'band-open',
-      hotkey: 'l',
-      text: s.bandList,
-      onPress: () =>
-        void openPane($).then(opened => (opened.isPlaced ? undefined : update($, picker, () => recentPicker()))),
-    },
-  ]
-  const buttonCols = (shown: typeof buttons) => shown.reduce((m, b) => m + widthOf(b.text) + 3 + 2, 0)
-  // 太窄時先拿掉「回答」「清單」，留住刻度。
-  const kept = isBelow ? [] : W - tagCols - 2 - buttonCols(buttons) >= 12 ? buttons : buttons.slice(0, 2)
-  // 唯讀的刻度列右邊放一行指令提示（放得下才放）。
+  // 刻度列右邊放一行指令提示（放得下才放；太窄時先拿掉它，留住刻度）。
   const hintCols = widthOf(s.bandCommands)
-  const hasHint = isBelow && W - tagCols - 2 - hintCols - 2 >= 12
-  const tickRoom = Math.max(0, W - tagCols - 2 - (hasHint ? hintCols + 2 : buttonCols(kept)))
+  const hasHint = W - tagCols - 2 - hintCols - 2 >= 12
+  const tickRoom = Math.max(0, W - tagCols - 2 - (hasHint ? hintCols + 2 : 0))
 
   const isGap = (i: number) => {
     const start = stamps[list[i]!.id]
@@ -711,15 +696,6 @@ async function drawBand($: Engine, e: any, next: (e: any) => Promise<RenderEleme
       <Box width={tickRoom} flexShrink={0} flexDirection="row">
         {ticks as never}
       </Box>
-      {kept.map((b, k) => (
-        <Box key={`w-${b.key}`} flexDirection="row" flexShrink={0}>
-          <Box width={2} flexShrink={0} />
-          <Button key={b.key} plain hotkey={b.hotkey} onPress={b.onPress}>
-            {b.text}
-          </Button>
-          {k === kept.length - 1 && <Box width={1} flexShrink={0} />}
-        </Box>
-      ))}
       {hasHint && <Box width={2} flexShrink={0} />}
       {hasHint && <Text dimColor>{s.bandCommands}</Text>}
     </Box>
@@ -735,34 +711,6 @@ async function drawBand($: Engine, e: any, next: (e: any) => Promise<RenderEleme
   )
   // 指到刻度時浮出的預覽（absolute）只蓋得住畫在它前面的東西：預覽列先畫，
   // 刻度列後畫；用 column-reverse 讓刻度列仍在上面。
-  // 上方只留按鈕列：位置標籤＋k ‹ j › a 回答 l 清單（熱鍵與按鈕照常）。
-  if (isButtonsOnly) {
-    const shownButtons = W - tagCols - 2 - buttonCols(buttons) >= 0 ? buttons : buttons.slice(0, 2)
-    return (
-      <Box key="buttons" flexDirection="row">
-        <Box flexShrink={0}>
-          {at >= 0 ? (
-            <Text>
-              <Text color="cyan" bold>
-                {String(at + 1).padStart(numW)}
-              </Text>
-              <Text dimColor>{`/${n}`}</Text>
-            </Text>
-          ) : (
-            <Text dimColor>{String(n)}</Text>
-          )}
-        </Box>
-        {shownButtons.map(b => (
-          <Box key={`w-${b.key}`} flexDirection="row" flexShrink={0}>
-            <Box width={2} flexShrink={0} />
-            <Button key={b.key} plain hotkey={b.hotkey} onPress={b.onPress}>
-              {b.text}
-            </Button>
-          </Box>
-        ))}
-      </Box>
-    )
-  }
   if (isBelow) {
     return (
       <Box flexDirection="column">
@@ -1064,7 +1012,7 @@ export const register: Register = (on, options) => {
     return next(e)
   })
 
-  // ── 清單窗格（按 l 或 /jump 打開）──────────────────────────────────
+  // ── 清單窗格（/jump 打開）──────────────────────────────────────────
   // 一則一列：左邊色條與編號、提問、右邊短標記（±改檔 $指令 ✗失敗）。目前那一則
   // 有色條、底色、粗體。時間只出現在分段線上。滑鼠指到或鍵盤移到某一列，下面
   // （太靠底時改在上面）浮出一張卡片：提問、回答開頭、這輪做了什麼。
@@ -1287,7 +1235,7 @@ export const register: Register = (on, options) => {
     )
   })
 
-  // 提示框上方（按鈕列或完整刻度列）與狀態列（刻度列＋預覽列）。
+  // 提示框上方（選單，或 above 時的完整刻度列）與狀態列（刻度列＋預覽列）。
   on('ui.render', { component: 'AbovePrompt' }, ($, e, next) => drawBand($, e, next, 'above'))
   on('ui.render', { component: 'StatusLine' }, ($, e, next) => drawBand($, e, next, 'below'))
 }

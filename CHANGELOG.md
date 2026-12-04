@@ -1,5 +1,12 @@
 # Changelog
 
+## prompt-jump 0.3.3
+
+### Changed, affects existing users
+
+- **The button row is gone (`10/12  k: ‹  j: ›  a: Answer  l: List`).** Nothing is drawn above the prompt any more, except the picker that `/jump words` and `/marks` open. To jump, type `/jump 3`, `/prev`, `/next` or `/ans`; `/jump` opens the list.
+- With `tickRowPosition` set to `above`, the ticks above the prompt are still clickable, and after `ctrl+x tab` the arrows walk them and Enter jumps. The `k` `j` `a` `l` buttons are gone there too; the right end of the tick row shows `/jump /prev /next /ans` instead, as it already did under the prompt.
+
 ## prompt-jump 0.3.2
 
 ### Changed, affects existing users

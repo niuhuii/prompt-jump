@@ -1,4 +1,4 @@
-// 0.3.2：刻度列＋預覽列在狀態列（輸入框下方、唯讀），上方只留一列按鈕；tickRowPosition=above 還是 0.3.1 的樣子。
+// 0.3.2：刻度列＋預覽列在狀態列（輸入框下方、唯讀）；tickRowPosition=above 還是 0.3.1 的樣子。0.3.3：拿掉 k j a l 按鈕列，上方平常不畫。
 
 import type { SessionMessage } from 'claude-code'
 import { expect, mock, test } from 'claude-code/testing'
@@ -88,27 +88,43 @@ test('below（預設）：狀態列有刻度與預覽，刻度是唯讀的方塊
     expect(await status.find({ type: 'Button', key: `t-${id}` })).toBeUndefined()
   }
   expect(await status.find({ key: 'pv' })).toBeDefined()
-  // 沒有按鈕列的按鈕，也沒有熱鍵。
-  expect(await status.find({ type: 'Button', key: 'band-prev' })).toBeUndefined()
+  // 狀態列放不了按鈕，整段沒有按鈕；右邊是指令提示。
+  expect(await status.find({ type: 'Button' })).toBeUndefined()
+  expect(await status.find({ type: 'Text', text: '/jump /prev /next /ans' })).toBeDefined()
   await status.unmount()
 })
 
-test('below：上方只留一列按鈕（k j a l），沒有刻度', BELOW, async ($, on) => {
+test('below：上方平常什麼都不畫（0.3.3 拿掉 k j a l 按鈕列）', BELOW, async ($, on) => {
   await start($, on)
   const band = await $.ui.mount(ABOVE_EVENT())
-  for (const key of ['band-prev', 'band-next', 'band-ans', 'band-open']) {
-    expect(await band.find({ type: 'Button', key })).toBeDefined()
-  }
-  expect(await band.find({ key: 't-u1' })).toBeUndefined()
-  expect(await band.find({ key: 'pv' })).toBeUndefined()
+  expect(await band.find({ type: 'Button' })).toBeUndefined()
+  expect(await band.find({ type: 'Text' })).toBeUndefined()
   await band.unmount()
 })
 
-test('above：刻度、預覽、按鈕都在上方，狀態列不動', ABOVE, async ($, on) => {
+test('below：/jump 多筆符合時，選單照樣出現在上方', BELOW, async ($, on) => {
+  await start($, on)
+  const many = await $.command.run({
+    command: 'jump',
+    args: '登',
+    origin: { kind: 'composer' },
+    presentation: { isFullscreen: true, columns: 100 },
+  })
+  expect(many.text).toContain('2')
+  const band = await $.ui.mount(ABOVE_EVENT())
+  expect(await band.find({ key: 'jump-pick' })).toBeDefined()
+  expect(await band.find({ key: 't-u1' })).toBeUndefined()
+  await band.unmount()
+})
+
+test('above：刻度、預覽都在上方，刻度可點、沒有按鈕列；狀態列不動', ABOVE, async ($, on) => {
   await start($, on)
   const band = await $.ui.mount(ABOVE_EVENT())
   expect(await band.find({ type: 'Button', key: 't-u2' })).toBeDefined()
-  expect(await band.find({ type: 'Button', key: 'band-prev' })).toBeDefined()
+  for (const key of ['band-prev', 'band-next', 'band-ans', 'band-open']) {
+    expect(await band.find({ key })).toBeUndefined()
+  }
+  expect(await band.find({ type: 'Text', text: '/jump /prev /next /ans' })).toBeDefined()
   await band.unmount()
   const status = await $.ui.mount(STATUS(HUD3))
   expect(await status.find({ key: 't-u1' })).toBeUndefined()
